@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DormRepair - แจ้งซ่อมหอนอน</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
+    .card { max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,.35); }
+    h1 { margin: 0 0 4px; font-size: 22px; color: #38bdf8; }
+    p.sub { margin: 0 0 16px; font-size: 13px; color: #94a3b8; }
+    label { display: block; font-size: 13px; margin: 12px 0 6px; color: #cbd5e1; }
+    input, select, textarea, button { width: 100%; border-radius: 10px; border: 1px solid #334155; padding: 11px 12px; font-size: 14px; }
+    input, select, textarea { background: #0f172a; color: #f8fafc; }
+    textarea { min-height: 84px; resize: vertical; }
+    button { margin-top: 16px; background: #0284c7; color: #fff; border: none; font-weight: 700; cursor: pointer; }
+    button:active { transform: scale(0.99); }
+    .list { max-width: 520px; margin: 18px auto 0; display: grid; gap: 10px; }
+    .item { background: #1e293b; border-left: 4px solid #38bdf8; border-radius: 12px; padding: 14px; }
+    .meta { font-size: 12px; color: #94a3b8; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .badge { background: #0f172a; color: #38bdf8; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .del { margin-top: 8px; background: #334155; padding: 6px 10px; font-size: 12px; width: auto; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>DormRepair</h1>
+    <p class="sub">ระบบแจ้งซ่อมหอนอน (บันทึกในเครื่อง)</p>
+    <form id="repairForm">
+      <label>หอนอน / เลขห้อง</label>
+      <input id="room" placeholder="เช่น หอ 2 ห้อง 304" required />
+
+      <label>หมวดหมู่ที่ชำรุด</label>
+      <select id="category">
+        <option value="ไฟฟ้า / หลอดไฟ">ไฟฟ้า / หลอดไฟ</option>
+        <option value="ประปา / ก๊อกน้ำ">ประปา / ก๊อกน้ำ</option>
+        <option value="ประตู / หน้าต่าง">ประตู / หน้าต่าง</option>
+        <option value="เฟอร์นิเจอร์ / เตียง">เฟอร์นิเจอร์ / เตียง</option>
+        <option value="อื่นๆ">อื่นๆ</option>
+      </select>
+
+      <label>รายละเอียดอาการ</label>
+      <textarea id="detail" placeholder="ระบุอาการที่ต้องการให้ซ่อม..." required></textarea>
+
+      <button type="submit">ส่งใบแจ้งซ่อม</button>
+    </form>
+  </div>
+
+  <div class="list" id="ticketList"></div>
+
+  <script>
+    const KEY = 'dormrepair_tickets_v1';
+    const form = document.getElementById('repairForm');
+    const list = document.getElementById('ticketList');
+
+    const load = () => JSON.parse(localStorage.getItem(KEY) || '[]');
+    const save = (data) => localStorage.setItem(KEY, JSON.stringify(data));
+
+    function render() {
+      const tickets = load();
+      list.innerHTML = tickets.map((t, i) => `
+        <div class="item">
+          <div class="meta">
+            <span>${t.room} • ${t.time}</span>
+            <span class="badge">${t.status}</span>
+          </div>
+          <div><strong>${t.category}</strong></div>
+          <div style="margin-top:4px;color:#e2e8f0;">${t.detail}</div>
+          <button class="del" onclick="removeTicket(${i})">ลบรายการ</button>
+        </div>
+      `).join('');
+    }
+
+    window.removeTicket = (index) => {
+      const tickets = load();
+      tickets.splice(index, 1);
+      save(tickets);
+      render();
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tickets = load();
+      tickets.unshift({
+        room: document.getElementById('room').value.trim(),
+        category: document.getElementById('category').value,
+        detail: document.getElementById('detail').value.trim(),
+        status: 'รอดำเนินการ',
+        time: new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })
+      });
+      save(tickets);
+      render();
+      form.reset();
+    });
+
+    render();
+  </script>
+</body>
+</html>
