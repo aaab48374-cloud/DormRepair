@@ -1,0 +1,40 @@
+import json
+
+data = [
+    {
+        "id": "DR-2026-001",
+        "reporter": "นายสมชาย ใจดี",
+        "dorm": "หอนอน 1",
+        "room": "ห้อง 204",
+        "category": "ไฟฟ้า / หลอดไฟ",
+        "detail": "หลอดไฟในห้องน้ำกะพริบและดับ",
+        "status": "รอดำเนินการ",
+        "date": "18 ธ.ค. 69"
+    },
+    {
+        "id": "DR-2026-002",
+        "reporter": "นายจิรพนธ์ จอมแสง",
+        "dorm": "หอนอน 2",
+        "room": "ห้อง 105",
+        "category": "ประปา / ห้องน้ำ",
+        "detail": "ก๊อกน้ำอ่างล้างหน้ารั่วซึมตลอดเวลา",
+        "status": "รอดำเนินการ",
+        "date": "17 ธ.ค. 69"
+    },
+    {
+        "id": "DR-2026-003",
+        "reporter": "นายทักษิณ แซ่ย่าง",
+        "dorm": "หอนอน 1",
+        "room": "ห้อง 302",
+        "category": "ประตู / หน้าต่าง / ล็อก",
+        "detail": "ลูกบิดประตูห้องนอนฝืดและล็อกยาก",
+        "status": "เสร็จสิ้น",
+        "date": "15 ธ.ค. 69"
+    }
+]
+
+filename = "dorm_repair_data.json"
+with open(filename, "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+
+print(f"Saved {filename} successfully.")
